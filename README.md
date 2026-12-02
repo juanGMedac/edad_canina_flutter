@@ -129,3 +129,53 @@ EdadCaninaApp
 ### ⚠️ Errores frecuentes
 - **Guardo y no cambia nada:** al cambiar la clase raíz (`MyApp` → `EdadCaninaApp`), el Hot Reload no basta. Usa **Hot Restart (🔄)**.
 - **`test/widget_test.dart` en rojo:** sigue buscando `MyApp`. Bórralo.
+
+---
+
+## Paso 3 · Interfaz v1 (sin lógica)
+
+### 🎯 Objetivo
+Construir la interfaz de la calculadora (campo, botón y resultado) **sin lógica**, igual que se diseña el layout antes de programar la `Activity`.
+
+### 🛠️ Qué se ha hecho
+- En `PantallaPrincipal.build()`, el `Center` provisional se sustituye por:
+  - `Padding` → `Column` con: `TextField` + `SizedBox` + `ElevatedButton` + `SizedBox` + `Text`.
+- El botón tiene un `onPressed` **vacío**: se pulsa, pero no hace nada.
+- `EdadCaninaApp` y `main()` **no cambian**.
+
+### 💡 Conceptos: de XML a widgets
+
+| Flutter | Android XML | Notas |
+|---|---|---|
+| `Column` | `LinearLayout` vertical | `Row` sería el horizontal |
+| `crossAxisAlignment: stretch` | `layout_width="match_parent"` en los hijos | |
+| `Padding` + `EdgeInsets.all(16)` | `android:padding="16dp"` | |
+| `SizedBox(height: 16)` | `layout_marginTop="16dp"` | Un hueco "invisible" |
+| `TextField` | `EditText` | |
+| `keyboardType: TextInputType.number` | `android:inputType="number"` | |
+| `InputDecoration(labelText: …)` | `android:hint` / `TextInputLayout` | |
+| `ElevatedButton` + `onPressed` | `Button` + `android:onClick` | Con `onPressed: null`, el botón sale **deshabilitado** |
+| `Text` + `style` | `TextView` + `textAppearance` | |
+
+**Árbol de widgets de `PantallaPrincipal`:**
+```
+Scaffold
+├── AppBar → Text('EdadCanina')
+└── Padding
+    └── Column
+        ├── TextField
+        ├── SizedBox
+        ├── ElevatedButton → Text('Calcular')
+        ├── SizedBox
+        └── Text('El resultado aparecerá aquí')
+```
+
+💡 **Una propiedad `child` admite un solo widget y `children` admite una lista.** Así se va formando el árbol.
+
+### ✅ Cómo probarlo
+- Ctrl + S (**Hot Reload** basta: solo cambia `build()`).
+- El campo muestra el teclado numérico y el botón se pulsa sin hacer nada.
+
+### ⚠️ Errores frecuentes
+- **"Invalid constant value" o subrayado rojo en `const`:** un widget `const` no puede contener nada que cambie. Por eso `ElevatedButton` **no** lleva `const` (su `onPressed` es una función) y `Text` con `Theme.of(context)` tampoco.
+- **Paréntesis y comas:** termina cada widget con `,`. Así **Ctrl + Alt + L** (formatear) lo indenta bien y los errores se ven antes.
