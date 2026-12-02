@@ -86,3 +86,46 @@ Crear un proyecto Flutter vacío, ejecutarlo en el emulador y conocer su estruct
 - **`adb: failed to install … Broken pipe (32)` / "App failed to start":** el emulador se ha quedado colgado. **Device Manager › ⋮ › Cold Boot Now**, espera a la pantalla de inicio y vuelve a ejecutar.
 - **El emulador "desaparece":** **View › Tool Windows › Running Devices** y luego *View Mode › Dock Pinned*.
 - **La primera compilación tarda varios minutos** (Gradle). Es normal.
+
+---
+
+## Paso 2 · Limpieza: app vacía EdadCanina
+
+### 🎯 Objetivo
+Eliminar el contador de ejemplo y dejar el esqueleto de la app: tema, barra superior y un cuerpo provisional.
+
+### 🛠️ Qué se ha hecho
+- `lib/main.dart` **reescrito desde cero**:
+  - `MyApp` → **`EdadCaninaApp`**: tema marrón (`Colors.brown`), título y sin la etiqueta DEBUG.
+  - `MyHomePage` (con estado) → **`PantallaPrincipal`**, que de momento es un **`StatelessWidget`** con `Scaffold`, `AppBar` y un texto centrado.
+- Eliminado `test/widget_test.dart`, que probaba el contador. Los tests vuelven en el paso 9.
+
+### 💡 Conceptos
+
+| Widget / palabra | Qué es | Equivalente en Android Java |
+|---|---|---|
+| `StatelessWidget` | Widget **sin estado**: se pinta y no cambia por sí solo | Un layout estático |
+| `build()` | Método que **devuelve la interfaz** (el árbol de widgets) | El XML del layout |
+| `MaterialApp` | Raíz de la app: tema, título y pantalla inicial (`home`) | `AndroidManifest` + `themes.xml` |
+| `Scaffold` | Estructura de una pantalla: `appBar`, `body`… | El layout raíz de la `Activity` |
+| `AppBar` | Barra superior con el título | `Toolbar` / `ActionBar` |
+| `Center` | Centra a su hijo | `android:layout_gravity="center"` |
+| `const` | El widget **no cambia nunca**; Flutter lo crea una vez y lo reutiliza | `static final` |
+| `Theme.of(context)` | Lee el tema definido en `MaterialApp` | `?attr/colorPrimary` |
+
+**Árbol de widgets de este paso:**
+```
+EdadCaninaApp
+└── MaterialApp
+    └── PantallaPrincipal
+        └── Scaffold
+            ├── AppBar → Text('EdadCanina')
+            └── Center → Text('Aquí irá la calculadora 🐶')
+```
+
+### ✅ Cómo probarlo
+▶ Run (o 🔄 Hot Restart). Debe aparecer la barra **EdadCanina** y el texto centrado, sin la etiqueta DEBUG.
+
+### ⚠️ Errores frecuentes
+- **Guardo y no cambia nada:** al cambiar la clase raíz (`MyApp` → `EdadCaninaApp`), el Hot Reload no basta. Usa **Hot Restart (🔄)**.
+- **`test/widget_test.dart` en rojo:** sigue buscando `MyApp`. Bórralo.
