@@ -364,3 +364,48 @@ Vista ──usa──▶ Controlador ──usa──▶ Modelo
 ### ⚠️ Errores frecuentes
 - **`validator: _controller.validarEdad()` con paréntesis:** lo ejecutaría una vez al construir la pantalla. Va **sin paréntesis**.
 - **El controlador importa `material_ui`:** no hace falta. Si lo necesita, es que estamos metiendo interfaz donde no toca.
+
+---
+
+## Paso 8 · MVC: vista separada y `main` limpio
+
+### 🎯 Objetivo
+Completar el MVC: la **vista** se va a su propio archivo y `main.dart` queda **solo para arrancar** la app.
+
+### 🛠️ Qué se ha hecho
+- **Nuevo archivo `lib/view/pantalla_principal.dart`**: contiene `PantallaPrincipal` y `_PantallaPrincipalState` (movidas tal cual desde `main.dart`), con sus `import` (`material_ui` y el controlador).
+- **`lib/main.dart` se reduce** a `main()` y `EdadCaninaApp`, e importa la vista:
+  `import 'package:edad_canina_flutter/view/pantalla_principal.dart';`
+
+**Estructura final (EdadCanina MVC):**
+```
+lib/
+├── main.dart                              ← arranque y tema
+├── model/
+│   └── perro.dart                         ← MODELO
+├── controller/
+│   └── edad_canina_controller.dart        ← CONTROLADOR
+└── view/
+    └── pantalla_principal.dart            ← VISTA
+```
+
+### 💡 Conceptos
+- **En Dart, la unidad de privacidad es el archivo**, no la clase: `_PantallaPrincipalState` es privada de `pantalla_principal.dart`. Por eso se mueve **junto con** `PantallaPrincipal`.
+- **Cada archivo importa solo lo que usa:**
+
+| Archivo | Importa |
+|---|---|
+| `main.dart` | `material_ui` + la vista |
+| `view/pantalla_principal.dart` | `material_ui` + el controlador |
+| `controller/edad_canina_controller.dart` | el modelo |
+| `model/perro.dart` | nada |
+
+- **Comparación con Java:** en *EdadCaninaMVC*, la vista eran **dos piezas** (`MainActivity.java` + `activity_main.xml`). En Flutter es **una sola**, porque la interfaz es código.
+
+### ✅ Cómo probarlo
+🔄 Hot Restart y las **6 pruebas del paso 5**: todo igual. Además, el panel **Dart Analysis** no debe mostrar errores.
+
+### ⚠️ Errores frecuentes
+- **"The function 'PantallaPrincipal' isn't defined"** en `main.dart`: falta el `import` de la vista.
+- **"Undefined class 'EdadCaninaController'"** en la vista: el `import` del controlador se ha quedado en `main.dart` en vez de moverse.
+- **Atajo útil:** con el cursor sobre la clase, **F6 (Move)** la lleva a otro archivo y corrige los `import`.
