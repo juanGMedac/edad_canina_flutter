@@ -226,3 +226,52 @@ Que el botón lea la edad, calcule `edad × 7` y muestre el resultado. La pantal
 - **Pulso y no cambia el texto:** has cambiado `_resultado` **fuera** de `setState`. El dato cambia, pero Flutter no se entera y no repinta.
 - **`onPressed: _calcular()` con paréntesis:** así se **ejecuta** el método al construir la pantalla, en vez de **pasárselo** al botón. Tiene que ir **sin paréntesis**.
 - **El depurador se para en el `FormatException`:** pulsa **F9** (Resume) para continuar.
+
+---
+
+## Paso 5 · Validación (v2)
+
+### 🎯 Objetivo
+Que la app **no falle nunca** y muestre un mensaje de error **debajo del campo** (como `editText.setError(...)` en Java) cuando:
+- el campo está vacío;
+- lo escrito no es un número entero;
+- la edad es menor o igual que 0.
+
+### 🛠️ Qué se ha hecho
+- La `Column` se envuelve en un **`Form`** con una **`GlobalKey<FormState>`** (`_formKey`).
+- `TextField` → **`TextFormField`**, con `validator: _validarEdad`.
+- Nuevo método **`_validarEdad(String? valor)`**: devuelve `null` si todo va bien o el texto del error si no.
+- `_calcular()` llama primero a **`_formKey.currentState!.validate()`**. Si falla, borra el resultado y sale. Si no, calcula como antes.
+
+### 💡 Conceptos
+
+| Flutter / Dart | Qué hace | Equivalente en Java |
+|---|---|---|
+| `Form` + `TextFormField` | Formulario y campo que **saben validarse** | `EditText` + tu método de validación |
+| `validator` | Función: `null` = correcto; un `String` = mensaje de error | `if (...) editText.setError("...")` |
+| `GlobalKey<FormState>` | "Mando a distancia" del formulario: `validate()`, `reset()`… | Guardar una referencia a la vista |
+| `String?`, `int?` | El **`?`** indica que puede ser `null` (*null safety*) | En Java cualquier objeto podía ser `null` sin avisar |
+| `currentState!` | El **`!`** afirma "no es `null`" (si lo fuera, la app falla) | Usar un objeto sin comprobar `null` |
+| `int.tryParse` | Convierte y devuelve **`null` si no puede**, sin excepción | `try { parseInt } catch (NumberFormatException e)` |
+| `trim()` | Quita espacios al principio y al final | `trim()` |
+
+🔑 **Idea clave:** con `tryParse` **evitamos** la excepción en vez de capturarla. El `parse` de `_calcular()` ya es seguro, porque solo se ejecuta si el `validator` ha dado el visto bueno.
+
+### ✅ Cómo probarlo
+Para escribir letras, usa el **teclado del PC** con el cursor en el campo.
+
+| Entrada | Resultado esperado |
+|---|---|
+| *(vacío)* | Error: *Introduce la edad del perro* |
+| `abc` | Error: *La edad debe ser un número entero* |
+| `3.5` | Error: *La edad debe ser un número entero* |
+| `0` | Error: *La edad debe ser mayor que 0* |
+| `-2` | Error: *La edad debe ser mayor que 0* |
+| `3` | *Tu perro tiene 21 años humanos* (y el error desaparece) |
+
+✅ **Ya no aparece ningún `FormatException` en la consola.**
+
+### ⚠️ Errores frecuentes
+- **"The argument type … can't be assigned":** el `validator` debe recibir `String?` y devolver `String?`. Revisa los `?`.
+- **No sale el error rojo:** el `TextField` tiene que ser **`TextFormField`** y estar **dentro** del `Form`.
+- **`Null check operator used on a null value`:** el `Form` no tiene `key: _formKey`.

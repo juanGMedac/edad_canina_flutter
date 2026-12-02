@@ -22,33 +22,54 @@ class EdadCaninaApp extends StatelessWidget {
   }
 }
 
-// PantallaPrincipal ==> ahora CON estado: el resultado cambia al pulsar el botón
+// PantallaPrincipal ==> pantalla con estado: el resultado cambia al pulsar el botón
 class PantallaPrincipal extends StatefulWidget {
   const PantallaPrincipal({super.key});
 
-  // createState ==> crea el objeto State que guarda los datos de la pantalla
   @override
   State<PantallaPrincipal> createState() => _PantallaPrincipalState();
 }
 
-// _PantallaPrincipalState ==> aquí viven los datos y la lógica (el _ lo hace privado)
 class _PantallaPrincipalState extends State<PantallaPrincipal> {
-  // TextEditingController ==> permite leer lo que escribe el usuario (editText.getText())
+  // GlobalKey<FormState> ==> "mando a distancia" del formulario: permite validarlo desde el botón
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final TextEditingController _campoEdad = TextEditingController();
-  // _resultado ==> dato que cambia; al modificarlo con setState se repinta la pantalla
   String _resultado = 'El resultado aparecerá aquí';
 
+  // validator ==> devuelve null si el valor es correcto, o el mensaje de error si no
+  // String? ==> el ? indica que puede ser null (null safety)
+  String? _validarEdad(String? valor) {
+    if (valor == null || valor.trim().isEmpty) {
+      return 'Introduce la edad del perro';
+    }
+    // tryParse ==> devuelve null si no es un número (NO lanza excepción)
+    final int? edad = int.tryParse(valor.trim());
+    if (edad == null) {
+      return 'La edad debe ser un número entero';
+    }
+    if (edad <= 0) {
+      return 'La edad debe ser mayor que 0';
+    }
+    return null; // null ==> sin errores
+  }
+
   void _calcular() {
-    // int.parse ==> convierte texto a entero (Integer.parseInt). ¡Sin validar todavía!
-    final int edad = int.parse(_campoEdad.text);
+    // validate ==> ejecuta los validator; si alguno falla, pinta el error y devuelve false
+    // ! ==> "confío en que currentState no es null" (el Form ya está en pantalla)
+    if (!_formKey.currentState!.validate()) {
+      setState(() {
+        _resultado = 'El resultado aparecerá aquí'; // borra un resultado anterior
+      });
+      return;
+    }
+    // parse ==> ya es seguro: el validator ha comprobado que es un número válido
+    final int edad = int.parse(_campoEdad.text.trim());
     final int edadHumana = edad * 7;
-    // setState ==> cambia el dato Y avisa a Flutter de que vuelva a llamar a build()
     setState(() {
       _resultado = 'Tu perro tiene $edadHumana años humanos';
     });
   }
 
-  // dispose ==> libera el controlador al cerrar la pantalla (como onDestroy)
   @override
   void dispose() {
     _campoEdad.dispose();
@@ -64,29 +85,35 @@ class _PantallaPrincipalState extends State<PantallaPrincipal> {
       ),
       body: Padding(
         padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            TextField(
-              controller: _campoEdad, // conecta el campo con el controlador
-              keyboardType: TextInputType.number,
-              decoration: const InputDecoration(
-                labelText: 'Edad del perro (años)',
-                border: OutlineInputBorder(),
+        // Form ==> agrupa los campos que se validan juntos
+        child: Form(
+          key: _formKey,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // TextFormField ==> un TextField que admite validator
+              TextFormField(
+                controller: _campoEdad,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(
+                  labelText: 'Edad del perro (años)',
+                  border: OutlineInputBorder(),
+                ),
+                validator: _validarEdad, // como editText.setError(...)
               ),
-            ),
-            const SizedBox(height: 16),
-            ElevatedButton(
-              onPressed: _calcular, // referencia al método (sin paréntesis)
-              child: const Text('Calcular'),
-            ),
-            const SizedBox(height: 24),
-            Text(
-              _resultado, // muestra el dato del estado
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.headlineSmall,
-            ),
-          ],
+              const SizedBox(height: 16),
+              ElevatedButton(
+                onPressed: _calcular,
+                child: const Text('Calcular'),
+              ),
+              const SizedBox(height: 24),
+              Text(
+                _resultado,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.headlineSmall,
+              ),
+            ],
+          ),
         ),
       ),
     );
