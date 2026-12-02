@@ -1,0 +1,88 @@
+# 🐶 EdadCanina · Flutter paso a paso
+
+App didáctica para el módulo **Programación Multimedia y Dispositivos Móviles (PMDM)** de 2.º DAM.
+Calcula la edad "humana" de un perro (edad × 7) y se construye **paso a paso**, desde una app vacía hasta una arquitectura **MVC** con tests.
+
+Es la versión Flutter de *EdadCanina / EdadCaninaMVC* (Java + XML).
+
+## Cómo usar este repositorio
+
+Cada paso es un **commit etiquetado** (`paso-1`, `paso-2`, …). Este README es **acumulativo**: cada paso añade su sección.
+
+- **En GitHub:** desplegable de ramas › pestaña **Tags** › elige `paso-N`.
+- **En local:**
+  ```bash
+  git clone https://github.com/juanGMedac/edad_canina_flutter.git
+  cd edad_canina_flutter
+  git checkout paso-N      # ver el proyecto tal como estaba en ese paso
+  flutter pub get
+  git checkout main        # volver al final
+  ```
+- **Ver qué cambió entre dos pasos:** `git diff paso-3 paso-4`
+- **Solo el código de un archivo:** `git diff paso-3 paso-4 -- lib/main.dart`
+
+### Requisitos
+- Flutter SDK (canal *stable*) y Android Studio con los plugins **Flutter** y **Dart**.
+- Un emulador Android (AVD) o un móvil físico.
+- Comprueba tu entorno con `flutter doctor`.
+
+## Índice de pasos
+
+| Tag | Paso | Concepto clave |
+|---|---|---|
+| `paso-1` | Proyecto creado | Estructura de un proyecto Flutter, Hot Reload |
+| `paso-2` | Limpieza: app vacía EdadCanina | `StatelessWidget`, `MaterialApp`, `Scaffold` |
+| `paso-3` | Interfaz v1 | `TextField`, `ElevatedButton`, `Text`, `Column` |
+| `paso-4` | Lógica del cálculo | `StatefulWidget`, `setState` |
+| `paso-5` | Validación (v2) | `Form`, `validator`, *null safety* |
+| `paso-6` | MVC: modelo | Clase `Perro`, getters, `static` |
+| `paso-7` | MVC: controlador | Separar la lógica de la vista |
+| `paso-8` | MVC: vista y `main` | Varios archivos e `import` entre ellos |
+| `paso-9` | Tests | `flutter test`, tests unitarios y de widget |
+
+---
+
+## Paso 1 · Proyecto creado
+
+### 🎯 Objetivo
+Crear un proyecto Flutter vacío, ejecutarlo en el emulador y conocer su estructura.
+
+### 🛠️ Qué se ha hecho
+1. **Android Studio › New Flutter Project › Flutter**, con estos datos:
+   - *Project name:* `edad_canina_flutter` (en Dart: **minúsculas y guiones bajos**)
+   - *Organization:* `com.medac`, así que el identificador de la app es `com.medac.edad_canina_flutter`
+   - *Platforms:* solo **Android**
+2. Se ejecuta la app de ejemplo (un **contador**) con la configuración de ejecución **`main.dart`**.
+
+> Equivalente por terminal: `flutter create --org com.medac --platforms android edad_canina_flutter`
+
+### 📁 Estructura generada
+
+| Carpeta / archivo | Para qué sirve | Equivalente en Android Java |
+|---|---|---|
+| `lib/main.dart` | **Todo nuestro código Dart** (de momento, un solo archivo) | `MainActivity.java` + `res/layout` |
+| `pubspec.yaml` | Nombre, versión y **dependencias** del proyecto | `build.gradle` |
+| `android/` | "Envoltorio" nativo que genera Flutter. **No lo tocamos.** | El proyecto Android entero |
+| `test/` | Tests automáticos | `src/test` |
+| `analysis_options.yaml` | Reglas del analizador de código (*lints*) | Lint de Android Studio |
+
+### 💡 Conceptos
+- En Flutter **todo es un widget**, y la interfaz se escribe **en código Dart, sin XML**.
+- Los widgets de Material Design (`MaterialApp`, `Scaffold`, botones…) vienen del paquete **`material_ui`**, que aparece en `pubspec.yaml` como dependencia:
+  ```dart
+  import 'package:material_ui/material_ui.dart';
+  ```
+  ⚠️ En tutoriales antiguos verás `import 'package:flutter/material.dart';`. Ese `import` está **obsoleto** (sale tachado). Para migrar un proyecto antiguo: `dart fix --apply --code=migrate_design_widgets`.
+- **Hot Reload (⚡ / Ctrl + S):** aplica los cambios en caliente **sin perder el estado**.
+- **Hot Restart (🔄):** reinicia la app desde cero.
+
+### ✅ Cómo probarlo
+1. Elige el emulador y la configuración **`main.dart`** (⚠️ no `…_android`).
+2. ▶ Run. Debe aparecer el contador, y el número sube al pulsar **+**.
+3. Prueba el Hot Reload: cambia `Colors.deepPurple` por `Colors.brown` y guarda. El color cambia y **el contador se conserva**. *(Deshaz el cambio después.)*
+
+### ⚠️ Errores frecuentes
+- **"Please select Android SDK":** estás usando la configuración `…_android`. Cambia a **`main.dart`**.
+- **`adb: failed to install … Broken pipe (32)` / "App failed to start":** el emulador se ha quedado colgado. **Device Manager › ⋮ › Cold Boot Now**, espera a la pantalla de inicio y vuelve a ejecutar.
+- **El emulador "desaparece":** **View › Tool Windows › Running Devices** y luego *View Mode › Dock Pinned*.
+- **La primera compilación tarda varios minutos** (Gradle). Es normal.
