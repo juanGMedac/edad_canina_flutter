@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:edad_canina_flutter/model/perro.dart';
+import 'package:edad_canina_flutter/controller/edad_canina_controller.dart';
 
 // main ==> punto de entrada: arranca la app
 void main() {
@@ -34,26 +34,11 @@ class PantallaPrincipal extends StatefulWidget {
 class _PantallaPrincipalState extends State<PantallaPrincipal> {
   // GlobalKey<FormState> ==> "mando a distancia" del formulario: permite validarlo desde el botón
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+  // _campoEdad ==> TextEditingController del campo (no confundir con el controlador MVC)
   final TextEditingController _campoEdad = TextEditingController();
   String _resultado = 'El resultado aparecerá aquí';
-
-  // validator ==> devuelve null si el valor es correcto, o el mensaje de error si no
-  // String? ==> el ? indica que puede ser null (null safety)
-  String? _validarEdad(String? valor) {
-    if (valor == null || valor.trim().isEmpty) {
-      return 'Introduce la edad del perro';
-    }
-    // tryParse ==> devuelve null si no es un número (NO lanza excepción)
-    final int? edad = int.tryParse(valor.trim());
-    if (edad == null) {
-      return 'La edad debe ser un número entero';
-    }
-    // la regla "mayor que 0" ahora vive en el modelo
-    if (!Perro.esEdadValida(edad)) {
-      return 'La edad debe ser mayor que 0';
-    }
-    return null; // null ==> sin errores
-  }
+  // _controller ==> controlador del patrón MVC: la vista le delega validar y calcular
+  final EdadCaninaController _controller = EdadCaninaController();
 
   void _calcular() {
     // validate ==> ejecuta los validator; si alguno falla, pinta el error y devuelve false
@@ -64,12 +49,9 @@ class _PantallaPrincipalState extends State<PantallaPrincipal> {
       });
       return;
     }
-    // parse ==> ya es seguro: el validator ha comprobado que es un número válido
-    // Perro(...) ==> creamos un objeto del modelo (sin new, en Dart es opcional)
-    final Perro perro = Perro(int.parse(_campoEdad.text.trim()));
+    // la vista ya no calcula: le pide el texto del resultado al controlador
     setState(() {
-      // ${...} ==> llaves obligatorias al insertar una expresión, no solo una variable
-      _resultado = 'Tu perro tiene ${perro.edadHumana} años humanos';
+      _resultado = _controller.calcular(_campoEdad.text);
     });
   }
 
@@ -102,7 +84,7 @@ class _PantallaPrincipalState extends State<PantallaPrincipal> {
                   labelText: 'Edad del perro (años)',
                   border: OutlineInputBorder(),
                 ),
-                validator: _validarEdad, // como editText.setError(...)
+                validator: _controller.validarEdad, // la vista delega la validación
               ),
               const SizedBox(height: 16),
               ElevatedButton(

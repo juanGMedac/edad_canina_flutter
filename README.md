@@ -323,3 +323,44 @@ lib/
 ### ⚠️ Errores frecuentes
 - **"Target of URI doesn't exist":** el archivo no está en `lib/model/`, o el nombre del paquete del `import` no coincide con el `name:` de `pubspec.yaml`.
 - **`perro.edadHumana()` con paréntesis:** es un *getter*, va **sin** paréntesis.
+
+---
+
+## Paso 7 · MVC: el controlador
+
+### 🎯 Objetivo
+Sacar de la pantalla la **lógica** (validar el texto y preparar el mensaje) a un **controlador**. La vista se queda solo con "pintar y avisar".
+
+### 🛠️ Qué se ha hecho
+- **Nuevo archivo `lib/controller/edad_canina_controller.dart`** con la clase `EdadCaninaController`:
+  - `validarEdad(String? texto)`: la validación que antes era `_validarEdad` de la pantalla;
+  - `calcular(String texto)`: crea el `Perro` y devuelve el texto *"Tu perro tiene … años humanos"*.
+- En `lib/main.dart` (la pantalla):
+  - el `import` del modelo se cambia por el del **controlador** (la vista ya no habla con el modelo);
+  - nuevo atributo `_controller = EdadCaninaController()`;
+  - **se elimina `_validarEdad`** y el `TextFormField` usa `validator: _controller.validarEdad`;
+  - `_calcular()` solo valida el `Form` y hace `setState(() => _resultado = _controller.calcular(...))`.
+
+### 💡 Conceptos
+
+| Capa | Archivo | Responsabilidad | En *EdadCaninaMVC* (Java) |
+|---|---|---|---|
+| **Modelo** | `model/perro.dart` | Datos y reglas | `Perro.java` |
+| **Controlador** | `controller/edad_canina_controller.dart` | Traduce texto ↔ modelo y prepara mensajes | El controlador |
+| **Vista** | (de momento en `main.dart`) | Pinta widgets y delega | `MainActivity` + XML |
+
+**Quién conoce a quién:**
+```
+Vista ──usa──▶ Controlador ──usa──▶ Modelo
+(material_ui)   (Dart puro)          (Dart puro)
+```
+
+- `validator: _controller.validarEdad` pasa **el método** como valor (sin paréntesis). En Dart, las funciones son objetos.
+- **Dos "controladores" distintos:** `_campoEdad` es un `TextEditingController` (de Flutter, para leer el campo) y `_controller` es **nuestro** controlador MVC. Mismo nombre, conceptos diferentes.
+
+### ✅ Cómo probarlo
+🔄 Hot Restart y repite las **6 pruebas del paso 5**: el comportamiento **no cambia**.
+
+### ⚠️ Errores frecuentes
+- **`validator: _controller.validarEdad()` con paréntesis:** lo ejecutaría una vez al construir la pantalla. Va **sin paréntesis**.
+- **El controlador importa `material_ui`:** no hace falta. Si lo necesita, es que estamos metiendo interfaz donde no toca.
