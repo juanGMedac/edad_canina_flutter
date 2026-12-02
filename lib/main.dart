@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:edad_canina_flutter/model/perro.dart';
 
 // main ==> punto de entrada: arranca la app
 void main() {
@@ -47,7 +48,8 @@ class _PantallaPrincipalState extends State<PantallaPrincipal> {
     if (edad == null) {
       return 'La edad debe ser un número entero';
     }
-    if (edad <= 0) {
+    // la regla "mayor que 0" ahora vive en el modelo
+    if (!Perro.esEdadValida(edad)) {
       return 'La edad debe ser mayor que 0';
     }
     return null; // null ==> sin errores
@@ -63,10 +65,11 @@ class _PantallaPrincipalState extends State<PantallaPrincipal> {
       return;
     }
     // parse ==> ya es seguro: el validator ha comprobado que es un número válido
-    final int edad = int.parse(_campoEdad.text.trim());
-    final int edadHumana = edad * 7;
+    // Perro(...) ==> creamos un objeto del modelo (sin new, en Dart es opcional)
+    final Perro perro = Perro(int.parse(_campoEdad.text.trim()));
     setState(() {
-      _resultado = 'Tu perro tiene $edadHumana años humanos';
+      // ${...} ==> llaves obligatorias al insertar una expresión, no solo una variable
+      _resultado = 'Tu perro tiene ${perro.edadHumana} años humanos';
     });
   }
 

@@ -275,3 +275,51 @@ Para escribir letras, usa el **teclado del PC** con el cursor en el campo.
 - **"The argument type … can't be assigned":** el `validator` debe recibir `String?` y devolver `String?`. Revisa los `?`.
 - **No sale el error rojo:** el `TextField` tiene que ser **`TextFormField`** y estar **dentro** del `Form`.
 - **`Null check operator used on a null value`:** el `Form` no tiene `key: _formKey`.
+
+---
+
+## Paso 6 · MVC: el modelo `Perro`
+
+### 🎯 Objetivo
+Empezar a separar responsabilidades (patrón **MVC**, como en *EdadCaninaMVC*). Primero sacamos los **datos y las reglas de negocio** a una clase **modelo**, que **no sabe nada de pantallas**.
+
+### 🛠️ Qué se ha hecho
+- **Nuevo archivo `lib/model/perro.dart`** con la clase `Perro`:
+  - `factorHumano = 7` (constante de clase);
+  - `edad` (atributo `final`);
+  - `edadHumana` (*getter*: `edad × 7`);
+  - `esEdadValida(int)` (regla de negocio: `edad > 0`).
+- En `lib/main.dart`:
+  - nuevo `import 'package:edad_canina_flutter/model/perro.dart';`
+  - `_validarEdad` usa `Perro.esEdadValida(edad)` en vez de `edad <= 0`;
+  - `_calcular` crea un `Perro` y usa `perro.edadHumana` en vez de `edad * 7`.
+
+### 💡 Conceptos
+
+| Dart | Qué es | Equivalente en Java |
+|---|---|---|
+| `static const int factorHumano = 7;` | Constante de clase | `public static final int FACTOR_HUMANO = 7;` |
+| `final int edad;` | Atributo que no cambia tras crear el objeto | `private final int edad;` |
+| `Perro(this.edad);` | Constructor abreviado | `public Perro(int edad) { this.edad = edad; }` |
+| `int get edadHumana => …` | *Getter*: se usa **sin paréntesis** (`perro.edadHumana`) | `public int getEdadHumana() { … }` |
+| `=>` | Función de **una sola expresión** | `{ return …; }` |
+| `Perro(3)` | Crear un objeto (**`new` es opcional** en Dart) | `new Perro(3)` |
+| `'${perro.edadHumana}'` | Interpolación de una **expresión**: llaves obligatorias | `"" + perro.getEdadHumana()` |
+| `import 'package:edad_canina_flutter/…';` | Importar un archivo propio (`edad_canina_flutter` es el `name:` de `pubspec.yaml`) | `import com.medac.….Perro;` |
+
+**Estructura:**
+```
+lib/
+├── main.dart
+└── model/
+    └── perro.dart   ← NUEVO
+```
+
+🔑 **Idea clave:** `perro.dart` **no importa `material_ui`**. El modelo es Dart puro y se puede probar sin pantalla (lo haremos en el paso 9).
+
+### ✅ Cómo probarlo
+🔄 Hot Restart y repite las **6 pruebas del paso 5**: todo debe comportarse **exactamente igual**. Es una **refactorización**: cambia la organización del código, no el comportamiento.
+
+### ⚠️ Errores frecuentes
+- **"Target of URI doesn't exist":** el archivo no está en `lib/model/`, o el nombre del paquete del `import` no coincide con el `name:` de `pubspec.yaml`.
+- **`perro.edadHumana()` con paréntesis:** es un *getter*, va **sin** paréntesis.
