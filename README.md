@@ -179,3 +179,50 @@ Scaffold
 ### ⚠️ Errores frecuentes
 - **"Invalid constant value" o subrayado rojo en `const`:** un widget `const` no puede contener nada que cambie. Por eso `ElevatedButton` **no** lleva `const` (su `onPressed` es una función) y `Text` con `Theme.of(context)` tampoco.
 - **Paréntesis y comas:** termina cada widget con `,`. Así **Ctrl + Alt + L** (formatear) lo indenta bien y los errores se ven antes.
+
+---
+
+## Paso 4 · Lógica del cálculo (`StatefulWidget` + `setState`)
+
+### 🎯 Objetivo
+Que el botón lea la edad, calcule `edad × 7` y muestre el resultado. La pantalla necesita **estado** (un dato que cambia), así que pasa a ser `StatefulWidget`.
+
+⚠️ **Todavía sin validación, a propósito:** con el campo vacío la app lanza un `FormatException`. Ese fallo motiva el paso 5.
+
+### 🛠️ Qué se ha hecho
+- `PantallaPrincipal` pasa de `StatelessWidget` a **`StatefulWidget`** + **`_PantallaPrincipalState`**.
+  *(Atajo del IDE: Alt + Intro sobre `StatelessWidget` › **Convert to StatefulWidget**.)*
+- Nuevos miembros en el `State`:
+  - `_campoEdad`: un `TextEditingController` conectado al `TextField` con `controller:`.
+  - `_resultado`: el texto que se muestra.
+  - `_calcular()`: lee el texto, lo convierte con `int.parse`, multiplica por 7 y llama a **`setState`**.
+  - `dispose()`: libera el controlador.
+- El botón llama a `_calcular` y el `Text` muestra `_resultado`.
+
+### 💡 Conceptos
+
+| Flutter | Qué hace | Equivalente en Android Java |
+|---|---|---|
+| `StatefulWidget` + `State` | Widget con datos que cambian. El widget es "la ficha" y el `State`, "la memoria" | La `Activity` y sus atributos |
+| `setState(() { … })` | Cambia datos **y repinta** la pantalla (vuelve a llamar a `build()`) | `textView.setText(...)` o `binding.set...()` |
+| `TextEditingController` | Lee o escribe el contenido de un `TextField` | `editText.getText().toString()` |
+| `int.parse(texto)` | Texto → entero. **Lanza `FormatException`** si no es un número | `Integer.parseInt()` → `NumberFormatException` |
+| `'… $edadHumana …'` | Interpolación: mete una variable en un texto | `"…" + edadHumana + "…"` |
+| `_nombre` | El guion bajo hace el miembro **privado** a su archivo | `private` |
+| `dispose()` | Se ejecuta al destruir la pantalla | `onDestroy()` |
+
+🔑 **Idea clave:** en Flutter **no se modifica la interfaz directamente**. Se cambia el **dato** con `setState` y Flutter **vuelve a pintar** la pantalla a partir de él (programación **declarativa**). En Java hacíamos lo contrario: `textView.setText(...)` (programación **imperativa**).
+
+### ✅ Cómo probarlo
+🔄 Hot Restart (al pasar de *Stateless* a *Stateful* conviene reiniciar).
+
+| Entrada | Resultado |
+|---|---|
+| `3` | Tu perro tiene 21 años humanos |
+| `10` | Tu perro tiene 70 años humanos |
+| *(vacío)* o `abc` | ❌ `FormatException` en la consola. **Fallo esperado**: lo arreglamos en el paso 5 |
+
+### ⚠️ Errores frecuentes
+- **Pulso y no cambia el texto:** has cambiado `_resultado` **fuera** de `setState`. El dato cambia, pero Flutter no se entera y no repinta.
+- **`onPressed: _calcular()` con paréntesis:** así se **ejecuta** el método al construir la pantalla, en vez de **pasárselo** al botón. Tiene que ir **sin paréntesis**.
+- **El depurador se para en el `FormatException`:** pulsa **F9** (Resume) para continuar.
