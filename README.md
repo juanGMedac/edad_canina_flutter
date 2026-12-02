@@ -409,3 +409,42 @@ lib/
 - **"The function 'PantallaPrincipal' isn't defined"** en `main.dart`: falta el `import` de la vista.
 - **"Undefined class 'EdadCaninaController'"** en la vista: el `import` del controlador se ha quedado en `main.dart` en vez de moverse.
 - **Atajo útil:** con el cursor sobre la clase, **F6 (Move)** la lleva a otro archivo y corrige los `import`.
+
+---
+
+## Paso 9 · Tests
+
+### 🎯 Objetivo
+Comprobar **automáticamente** que la app funciona. Gracias al MVC, el modelo y el controlador se prueban **sin emulador ni pantalla**.
+
+### 🛠️ Qué se ha hecho
+- **`test/model/perro_test.dart`**: tests unitarios de `Perro` (`edadHumana`, `esEdadValida`).
+- **`test/controller/edad_canina_controller_test.dart`**: tests unitarios de `validarEdad` (vacío, `null`, `abc`, `3.5`, `0`, `-2`, válidos) y de `calcular`.
+- **`test/widget_test.dart`**: test de **widget** que monta la app en memoria, escribe en el campo y pulsa **Calcular**.
+
+La carpeta `test/` **imita** la estructura de `lib/`.
+
+### 💡 Conceptos
+
+| `flutter_test` | Qué hace | Equivalente en JUnit (Java) |
+|---|---|---|
+| `test('descripción', () { … })` | Un test | Método con `@Test` |
+| `group('nombre', () { … })` | Agrupa tests | Una clase de test |
+| `expect(real, esperado)` | Comprueba un valor | `assertEquals(esperado, real)` ⚠️ **orden al revés** |
+| `isTrue` / `isFalse` / `isNull` | *Matchers* | `assertTrue` / `assertFalse` / `assertNull` |
+| `testWidgets` + `WidgetTester` | Test de **interfaz** sin emulador | Espresso (pero sin dispositivo) |
+| `pumpWidget`, `enterText`, `tap`, `pump` | Montar, escribir, pulsar, repintar | `onView(...).perform(...)` |
+| `find.text`, `find.byType` + `findsOneWidget` | Buscar widgets y comprobar que existen | `onView(withText(...)).check(...)` |
+| `async` / `await` | Esperar a que termine una acción | — |
+
+**Pirámide de tests:** muchos **unitarios** (rápidos, modelo y controlador) y pocos **de widget** (más lentos, interfaz).
+
+### ✅ Cómo probarlo
+- **Terminal:** `flutter test`. Al final debe decir **`All tests passed!`**.
+- **Android Studio:** clic derecho sobre la carpeta `test` › **Run 'tests in test'**. Los tests verdes son los que pasan.
+- **Experimento para clase:** cambia `factorHumano` a `8` en `perro.dart` y ejecuta `flutter test`. Varios tests fallan y te dicen **qué esperaban** y **qué obtuvieron**. Después, vuelve a `7`.
+
+### ⚠️ Errores frecuentes
+- **`expect` con el orden cambiado:** primero el valor **real** y después el **esperado**. Si lo inviertes, el mensaje de error confunde.
+- **El test de widget no encuentra el texto del resultado:** falta `await tester.pump();` después del `tap`. Sin `pump`, la pantalla no se repinta.
+- **Un test de widget no necesita el emulador:** `flutter test` se ejecuta en el PC.
