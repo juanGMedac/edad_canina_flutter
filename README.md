@@ -5,6 +5,111 @@ Calcula la edad "humana" de un perro (edad × 7) y se construye **paso a paso**,
 
 Es la versión Flutter de *EdadCanina / EdadCaninaMVC* (Java + XML).
 
+## 🧰 Paso 0 · Preparación previa (Android Studio + Flutter)
+
+Hazlo **una sola vez** antes del `paso-1`. Las instrucciones son para **Windows**; en macOS y Linux los pasos son equivalentes (cambian las rutas y el `PATH`).
+Fuente: documentación oficial de Flutter ([instalación manual](https://docs.flutter.dev/install/manual) y [configuración de Android](https://docs.flutter.dev/platform-integration/android/setup)).
+
+### 1 · Requisitos
+
+| Necesitas | Detalle |
+|---|---|
+| **Git para Windows** | <https://git-scm.com/downloads/win>. Flutter lo necesita, y tú también para moverte entre los tags. |
+| **Flutter SDK** (canal *stable*) | Versión reciente: este proyecto exige **Dart ≥ 3.14** (`sdk: ^3.14.0` en `pubspec.yaml`). El SDK de Dart viene **incluido** en Flutter. |
+| **Android Studio** (última estable) | Con los plugins **Flutter** y **Dart**. Trae su propio JDK, así que **no hace falta instalar Java aparte** (el proyecto compila con Java 17). |
+| **Android SDK** | API Level **36** y las *SDK Tools* que se indican abajo. |
+| **Emulador (AVD) o móvil físico** | El emulador necesita la **virtualización activada** en la BIOS (Intel VT-x / AMD-V). |
+| **Espacio y RAM** | Calcula varios GB para el SDK, las imágenes del emulador y Gradle. Con 8 GB de RAM va justo; mejor 16 GB. |
+
+### 2 · Instalar el SDK de Flutter
+
+1. Descarga el `.zip` **stable** para Windows desde el [archivo del SDK](https://docs.flutter.dev/install/archive).
+2. Descomprímelo en **`%USERPROFILE%\develop`** (es decir, `C:\Users\<tu_usuario>\develop\flutter`).
+   ⚠️ **Nunca** en una ruta con **espacios** o caracteres especiales (`Mis documentos`, `Programación`…) ni en una que pida permisos de administrador (`C:\Program Files`).
+   ```powershell
+   Expand-Archive -Path "$env:USERPROFILE\Downloads\flutter_windows_X.Y.Z-stable.zip" -DestinationPath "$env:USERPROFILE\develop"
+   ```
+3. Añade Flutter al **`PATH`**: tecla **Windows** › busca *"variables de entorno"* › **Editar las variables de entorno de esta cuenta** › variable **`Path`** › **Nuevo**:
+   ```
+   %USERPROFILE%\develop\flutter\bin
+   ```
+   Súbela arriba del todo con **Subir** y acepta.
+4. **Cierra y vuelve a abrir** todas las terminales y Android Studio (si no, no ven el nuevo `PATH`) y comprueba:
+   ```powershell
+   flutter --version
+   dart --version
+   ```
+
+### 3 · Configurar Android Studio
+
+1. **Plugins:** *File › Settings › Plugins › Marketplace* (o *Plugins* en la pantalla de bienvenida) › busca **Flutter** › *Install*. Instala también **Dart** (lo propone solo). Reinicia el IDE.
+2. **SDK de Android:** *Tools › SDK Manager* (o *More Actions › SDK Manager*):
+   - Pestaña **SDK Platforms**: marca la primera entrada con **API Level 36**.
+   - Pestaña **SDK Tools**: marca **Android SDK Build-Tools**, **Android SDK Command-line Tools**, **Android Emulator**, **Android SDK Platform-Tools**, **CMake** y **NDK (Side by side)**.
+   - *Apply* › *OK*.
+3. **Ruta del SDK de Flutter:** *File › Settings › Languages & Frameworks › Flutter* › **Flutter SDK path** = `C:\Users\<tu_usuario>\develop\flutter`.
+4. **Licencias de Android** (en una terminal):
+   ```powershell
+   flutter doctor --android-licenses
+   ```
+   Responde `y` a todo hasta ver `All SDK package licenses accepted.`
+5. **Diagnóstico:**
+   ```powershell
+   flutter doctor
+   ```
+   Deben salir en verde ✓ **Flutter**, **Android toolchain** y **Android Studio**. Los avisos de *Chrome*, *Visual Studio* o *Windows* no afectan a este proyecto.
+
+### 4 · Crear el emulador (AVD)
+
+1. *Tools › Device Manager* › **＋ Create Virtual Device**.
+2. *Phone* › elige un modelo **Pixel** › *Next*.
+3. Imagen de sistema **x86_64** con **API 36** (descárgala si hace falta) › *Next*.
+4. En *Additional settings › Emulated Performance*, **Graphics acceleration** = una opción con **Hardware**.
+5. *Finish* y arráncalo con ▶. Comprueba que Flutter lo ve:
+   ```powershell
+   flutter devices
+   ```
+   Debe aparecer un dispositivo con plataforma **android**.
+
+> 📱 **Móvil físico (opcional):** activa las *Opciones de desarrollador* y la **Depuración USB**, conéctalo y acepta la huella del PC. En Windows puede hacer falta el driver USB del fabricante.
+
+### 5 · Preparar **este** proyecto
+
+1. **Clonar:** en Android Studio, *File › New › Project from Version Control* › URL `https://github.com/juanGMedac/edad_canina_flutter.git`. O por terminal:
+   ```powershell
+   cd $env:USERPROFILE\AndroidStudioProjects
+   git clone https://github.com/juanGMedac/edad_canina_flutter.git
+   ```
+   y después *File › Open* sobre la carpeta `edad_canina_flutter`.
+2. **Dependencias:** cuando el IDE muestre el aviso *"Pub get has not been run"*, pulsa **Get dependencies**, o en la terminal del IDE:
+   ```powershell
+   flutter pub get
+   ```
+   Descarga, entre otros, **`material_ui`**, el paquete de widgets Material que usa el proyecto (ver paso 1).
+3. **Configuración de ejecución:** en la barra superior elige el emulador y la configuración **`main.dart`** (⚠️ **no** `edad_canina_flutter_android`).
+4. **Primera ejecución:** ▶ Run. La primera compilación descarga **Gradle** y tarda varios minutos. Es normal; las siguientes son rápidas.
+5. **Comprobación final:**
+   ```powershell
+   flutter analyze   # debe decir: No issues found!
+   flutter test      # debe decir: All tests passed!
+   ```
+   Si ambos pasan, tu entorno está listo. Vuelve al paso que quieras con `git checkout paso-N` (ver *Cómo usar este repositorio*).
+
+### ⚠️ Problemas frecuentes al preparar el entorno
+
+| Síntoma | Solución |
+|---|---|
+| `flutter` no se reconoce como comando | El `PATH` no está bien o no has reabierto la terminal/IDE. Revisa el paso 2.3. |
+| Falta `flutter.bat` en `bin` tras descomprimir | El antivirus lo ha puesto en cuarentena. Marca la carpeta del SDK como de confianza y descomprime de nuevo. |
+| `flutter doctor`: *Android license status unknown* | Ejecuta `flutter doctor --android-licenses`. |
+| `flutter doctor`: *cmdline-tools component is missing* | Instala **Android SDK Command-line Tools** en el SDK Manager. |
+| Android Studio no ofrece *New Flutter Project* ni reconoce `.dart` | Falta el plugin **Flutter**, o no está configurada la ruta del SDK (paso 3.3). |
+| `The current Dart SDK version is X… requires SDK version ^3.14.0` | Tu Flutter es antiguo. Actualízalo con `flutter upgrade`. |
+| El emulador no arranca o va muy lento | Activa la virtualización en la BIOS y usa una imagen **x86_64** con aceleración por **Hardware**. |
+| Errores raros de Gradle en la primera compilación | Comprueba la conexión, espera a que termine la descarga y prueba `flutter clean` y luego `flutter pub get`. |
+
+---
+
 ## Cómo usar este repositorio
 
 Cada paso es un **commit etiquetado** (`paso-1`, `paso-2`, …). Este README es **acumulativo**: cada paso añade su sección.
@@ -21,10 +126,7 @@ Cada paso es un **commit etiquetado** (`paso-1`, `paso-2`, …). Este README es 
 - **Ver qué cambió entre dos pasos:** `git diff paso-3 paso-4`
 - **Solo el código de un archivo:** `git diff paso-3 paso-4 -- lib/main.dart`
 
-### Requisitos
-- Flutter SDK (canal *stable*) y Android Studio con los plugins **Flutter** y **Dart**.
-- Un emulador Android (AVD) o un móvil físico.
-- Comprueba tu entorno con `flutter doctor`.
+> ¿Aún no tienes el entorno? Sigue antes el apartado **[Paso 0 · Preparación previa](#-paso-0--preparación-previa-android-studio--flutter)**.
 
 ## Índice de pasos
 
